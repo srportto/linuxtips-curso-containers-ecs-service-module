@@ -1,18 +1,20 @@
 resource "aws_ecs_task_definition" "main" {
-  family                   = format("%s/%s-task-definition", var.cluster_name, var.service_name)
+  # family aceita apenas letras, números, hífen e underscore (sem "/")
+  family                   = format("%s-%s-task-definition", var.cluster_name, var.service_name)
   network_mode             = "awsvpc"
   requires_compatibilities = var.capabilities
 
-  cpu                = var.service_cpu
-  memory             = var.service_memory
+  cpu    = var.service_cpu
+  memory = var.service_memory
   # role de execução criada localmente em iam.tf
   execution_role_arn = aws_iam_role.service_execution_role.arn
   task_role_arn      = var.service_task_execution_role
 
   container_definitions = jsonencode([
     {
-      name      = format("%s-container", var.service_name)
-      image     = format("%s/%s-repo:latest", aws_ecr_repository.main.repository_url, var.service_name)
+      name = format("%s-container", var.service_name)
+      # repository_url ja inclui o nome do repositorio, nao duplicar aqui
+      image     = format("%s:latest", aws_ecr_repository.main.repository_url)
       cpu       = var.service_cpu
       memory    = var.service_memory
       essential = true
